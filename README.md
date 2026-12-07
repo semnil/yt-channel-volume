@@ -2,7 +2,7 @@
 
 [![codecov](https://codecov.io/gh/semnil/yt-channel-volume/graph/badge.svg)](https://codecov.io/gh/semnil/yt-channel-volume)
 
-Chrome extension (Manifest V3) that balances YouTube volume per channel. With LUFS auto-apply on, it brings each video to a target loudness (Target LUFS) from the loudness YouTube measures for it, and follows a live stream's loudness while it is on air. Otherwise it applies the volume saved for the channel when you open a video.
+Chrome extension (Manifest V3) that balances YouTube volume per channel. With LUFS auto-apply on, it brings each video to a target loudness (Target LUFS) from the loudness YouTube measures for it, and follows a live stream's loudness while it is on air, where the player shows one (at present it shows none, and a stream on air plays the saved channel volume). Otherwise it applies the volume saved for the channel when you open a video.
 
 > 日本語版は [README.ja.md](README.ja.md) を参照してください.
 
@@ -10,7 +10,7 @@ Chrome extension (Manifest V3) that balances YouTube volume per channel. With LU
 
 - **Per-channel volume memory**: Set it once, and the saved volume applies every time you open a video from that channel, unless LUFS auto-apply is adjusting it to a detected LUFS
 - **Optimal volume from Content Loudness**: Reads the Content Loudness YouTube measures for each video and computes the optimal volume against the target LUFS. One click saves it to the channel
-- **Per-channel LUFS auto-apply**: The popup shows only the switch for the kind you are watching, Video or Live, and it toggles per channel and kind. For a kind that is on, any video whose LUFS is detected is adjusted to Target LUFS. On a live stream on air it follows that stream's own loudness, as the player's stats for nerds show it, and reads it again every second
+- **Per-channel LUFS auto-apply**: The popup shows only the switch for the kind you are watching, Video or Live, and it toggles per channel and kind. For a kind that is on, any video whose LUFS is detected is adjusted to Target LUFS. On a live stream on air it follows that stream's own loudness where the player's stats for nerds show one, and reads it again every second. The player shows none at present, so a stream on air plays the saved channel volume (see [Known limitations](#known-limitations))
 - **Global defaults**: The settings page sets the LUFS auto-apply default separately for Video and Live. A channel and kind with no individual Auto setting inherits it
 - **Separate volume for Live and Video**: Within one channel, live streams (archives included) and ordinary videos can hold different volumes
 - **Manual volume**: Set 0–600 % from the slider or the preset buttons, except while Auto is applying a detected LUFS
@@ -49,7 +49,7 @@ Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/yt-
 1. Open a video from the channel
 2. Turn on **Auto-apply LUFS** in the popup for the kind you are watching, Video or Live
 3. On a video whose LUFS can be detected, the gain that matches Target LUFS is applied automatically
-4. On a live stream on air, the stream's own loudness is followed and read again every second. The volume the loudness calls for is applied at once, lower or higher. Where no loudness can be read, the saved channel volume keeps applying. Turning **Auto-apply LUFS** off and on applies the loudness at once
+4. On a live stream on air, where the player shows the stream's own loudness, it is followed and read again every second. The volume the loudness calls for is applied at once, lower or higher. Where no loudness can be read, which is every stream on air at present, the saved channel volume keeps applying. Where one can be read, turning **Auto-apply LUFS** off and on applies it at once
 
 ### 3. Settings
 
@@ -87,7 +87,7 @@ background.js (service worker)
 - At a gain of 1.0 (passthrough) the audio chain stays disconnected → avoids the Live Caption flicker
 - YouTube's CSP forbids inline script, so loudnessDb extraction runs in the MAIN world from `page-bridge.js`
 - The Loudness is the one of the audio the player is playing — the audio track, **Stable Volume** and **Voice boost** included, as the player's stats for nerds name it — and it is read again when the player switches that audio mid-video
-- On a live stream on air, the Loudness is the stream's own, as the player's stats for nerds show it. YouTube has not normalized it, so the gain takes it to Target LUFS as it stands. While LUFS auto-apply is on it is read again every second, and the channel volume is saved again when it has moved 1 dB or more. While the volume is held below what the loudness calls for, nothing is saved. While the popup is open it is read every second, so the popup's Loudness and Suggested, and what **Apply to channel** and turning LUFS auto-apply on apply, are the latest; LUFS auto-apply itself goes on playing the level it read last until its own next read
+- On a live stream on air, where the player's stats for nerds show the stream's own loudness, the Loudness is that one. YouTube has not normalized it, so the gain takes it to Target LUFS as it stands. While LUFS auto-apply is on it is read again every second, and the channel volume is saved again when it has moved 1 dB or more. While the volume is held below what the loudness calls for, nothing is saved. While the popup is open it is read every second, so the popup's Loudness and Suggested, and what **Apply to channel** and turning LUFS auto-apply on apply, are the latest; LUFS auto-apply itself goes on playing the level it read last until its own next read. Where the stats show no loudness for the stream, as at present, the saved channel volume plays
 - A channel volume saved from this version on is kept for the video's regular audio, and adjusted to the audio playing; a live stream on air, which has neither a Content Loudness nor **Stable Volume**, plays it as it is. A volume saved on a stream on air, or by an earlier version, plays as it is on every video until it is saved again where the video's Loudness is known
 
 ## Build
@@ -156,7 +156,7 @@ yt-channel-volume/
 
 - **createMediaElementSource**: Callable once per `<video>` element. It can conflict with other volume extensions
 - **Shorts**: Videos on the `/shorts/` path are not handled
-- **Content Loudness on live streams**: A stream that is on air carries no Content Loudness data. Its loudness is read from the player's stats for nerds instead, and where the player does not show one, LUFS auto-apply and **Apply to channel** have nothing to work from (set it from the archive's Loudness, or with the manual volume)
+- **Content Loudness on live streams**: A stream that is on air carries no Content Loudness data. Its loudness is read from the player's stats for nerds instead, and YouTube's player shows none there at present. On a stream on air, LUFS auto-apply and **Apply to channel** therefore have nothing to work from, and the saved channel volume plays (set it from the archive's Loudness, or with the manual volume). The reading is still in place: where the player shows a loudness, it is followed as [How it works](#how-it-works) describes
 
 ## License
 
