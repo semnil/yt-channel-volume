@@ -2,7 +2,7 @@
 
 [![codecov](https://codecov.io/gh/semnil/yt-channel-volume/graph/badge.svg)](https://codecov.io/gh/semnil/yt-channel-volume)
 
-Chrome extension (Manifest V3) that balances YouTube volume per channel. With LUFS auto-apply on, it brings each video to a target loudness (Target LUFS) from the loudness YouTube measures for it, and follows a live stream's loudness while it is on air. Otherwise it applies the volume saved for the channel when you open a video.
+Chrome extension (Manifest V3) that balances YouTube volume per channel. With LUFS auto-apply on, it brings each video to a target loudness (Target LUFS) from the loudness YouTube measures for it, and follows a live stream's loudness while it is on air, where the player shows one (at present it shows none, and a stream on air plays the saved channel volume). Otherwise it applies the volume saved for the channel when you open a video.
 
 > 日本語版は [README.ja.md](README.ja.md) を参照してください.
 
@@ -49,7 +49,7 @@ Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/yt-
 1. Open a video from the channel
 2. Turn on **Auto-apply LUFS** in the popup for the kind you are watching, Video or Live
 3. On a video whose LUFS can be detected, the gain that matches Target LUFS is applied automatically
-4. On a live stream on air, the stream's own loudness is followed and read again every second. The volume the loudness calls for is applied at once, lower or higher. Where no loudness can be read, the saved channel volume keeps applying. Turning **Auto-apply LUFS** off and on applies the loudness at once
+4. On a live stream on air, where the player shows the stream's own loudness, it is followed and read again every second. The volume the loudness calls for is applied at once, lower or higher. Where no loudness can be read, which is every stream on air at present, the saved channel volume keeps applying. Where one can be read, turning **Auto-apply LUFS** off and on applies it at once
 
 ### 3. Settings
 

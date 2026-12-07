@@ -2,7 +2,7 @@
 
 [![codecov](https://codecov.io/gh/semnil/yt-channel-volume/graph/badge.svg)](https://codecov.io/gh/semnil/yt-channel-volume)
 
-YouTube の音量をチャンネルごとに揃える Chrome 拡張機能 (Manifest V3)。LUFS 自動適用を ON にすると、YouTube が動画ごとに測った loudness をもとに、それぞれの動画を目標の音量 (Target LUFS) に合わせ、配信中のライブではその配信の loudness の変化に合わせる。それ以外では、動画を開いた時にそのチャンネルで保存した音量を適用する。
+YouTube の音量をチャンネルごとに揃える Chrome 拡張機能 (Manifest V3)。LUFS 自動適用を ON にすると、YouTube が動画ごとに測った loudness をもとに、それぞれの動画を目標の音量 (Target LUFS) に合わせ、配信中のライブでは、プレーヤーがその配信の loudness を示すとき、その変化に合わせる (現在は示さないので、配信中のライブは保存したチャンネル音量で再生する)。それ以外では、動画を開いた時にそのチャンネルで保存した音量を適用する。
 
 > For the English version, see [README.md](README.md).
 
@@ -49,7 +49,7 @@ YouTube の音量をチャンネルごとに揃える Chrome 拡張機能 (Manif
 1. チャンネルの動画を開く
 2. ポップアップに表示された現在のVideo / Live用「LUFS 自動適用」をONにする
 3. LUFS を検出できる動画では Target LUFS に合わせたゲインが自動適用される
-4. 配信中のライブでは、その配信の loudness に合わせ、1 秒ごとに読み直す。loudness が求める音量は、下げるときも上げるときもすぐに適用する。loudness を読み取れない場合は、保存済みのチャンネル音量が引き続き適用される。「LUFS 自動適用」を OFF にしてから ON にすると、その loudness をすぐに適用する
+4. 配信中のライブでは、プレーヤーがその配信の loudness を示すとき、それに合わせ、1 秒ごとに読み直す。loudness が求める音量は、下げるときも上げるときもすぐに適用する。loudness を読み取れない場合 (現在は、配信中のライブはどれもこれに当たる) は、保存済みのチャンネル音量が引き続き適用される。loudness を読み取れるときは、「LUFS 自動適用」を OFF にしてから ON にすると、その loudness をすぐに適用する
 
 ### 3. 設定
 
