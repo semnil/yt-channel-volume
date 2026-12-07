@@ -128,7 +128,7 @@ The shared code. What each part does is in channel-volume-core's [docs/shared-fi
 
 1. Open a video from the channel → the Content Loudness is shown
 2. Turn on "Auto-apply LUFS" for the current type in the popup → videos of that type where the loudness can be detected get the gain that corresponds to Target LUFS
-3. On a live stream on air Auto follows the level the player names for the stream, read again every 1 s: the gain the level asks for plays at once, up or down. Turning Auto off and on in the popup plays the level as it stands. Where no LUFS is detected it falls back to the saved per-type gain (the gain Auto last computed for the plain rendition, or last stored from a live level, also lives there)
+3. On a live stream on air Auto follows the level the player names for the stream, read again every 1 s: the gain the level asks for plays at once, up or down. Turning Auto off and on in the popup plays the level as it stands. Where no LUFS is detected — the player names no live level at present, so this is every stream on air — it falls back to the saved per-type gain (the gain Auto last computed for the plain rendition, or last stored from a live level, also lives there)
 4. Where Auto is not applying the currently detected LUFS, "Apply to channel" and Manual Volume can save a per-type gain
 
 ## File overview
