@@ -1,7 +1,7 @@
 # yt-channel-volume
 
 Chrome extension (MV3) that shows a YouTube video's Content Loudness and saves and applies a per-channel gain on a user gesture.
-With Auto-apply LUFS on, a live stream on air is played at the level the player's stats for nerds name for it (`live.`), asked for again every 1 s; the gain the level asks for plays at once, up or down. Where no level is named, a saved gain is applied. The player does not always name a `live.` level, and the code that reads and follows it stays whether it names one or not (`docs/decisions/loudness.md`, "The live follow stays whether or not the player names a live level").
+With Auto-apply LUFS on, a live stream on air is played at the level the player's stats for nerds name for it (`live.`), asked for again every 1 s; the gain the level asks for plays at once, up or down. Where no level is named, or the level is at or below `LEVEL_FLOOR_LKFS`, a saved gain is applied. The player does not always name a `live.` level, and the code that reads and follows it stays whether it names one or not (`docs/decisions/loudness.md`, "The live follow stays whether or not the player names a live level").
 It leaves the YouTube player's volume slider alone and controls the level with a Web Audio API GainNode.
 The settings that belong to no channel live in `chrome.storage.sync`, which Chrome syncs with every Chrome the user is signed in to where the user has turned on Chrome sync, and which behaves like `chrome.storage.local` where it is off; the channels stay in `chrome.storage.local`.
 
