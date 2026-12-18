@@ -2,7 +2,7 @@
 
 > English: [design.md](design.md)
 
-コードが従っている決定を、1 つの決定につき 1 項目で書く。各項目は、先頭の太字の言葉で名指す。各スクリプトが何をするかは [architecture.ja.md](architecture.ja.md) にあり、ゲインが変わる道筋のすべてと、そのうちどれがチャンネルの設定を保存するかは [gain-change-and-save.ja.md](gain-change-and-save.ja.md) にある。閉じた判断と、その理由、覆す条件は [decisions/](decisions/) にある。
+コードが従っている決定を、1 つの決定につき 1 項目で書く。各項目は、先頭の太字の言葉で名指す。各スクリプトが何をするかは [architecture.ja.md](architecture.ja.md) にあり、ゲインが変わる道筋のすべてと、そのうちどれがチャンネルの設定を保存するかは [gain-change-and-save.ja.md](gain-change-and-save.ja.md) にある。主題ごとの今の規則は [decisions/](decisions/) にある。
 
 ## Key design decisions
 

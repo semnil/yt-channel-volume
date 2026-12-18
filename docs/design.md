@@ -2,7 +2,7 @@
 
 > 日本語版: [design.ja.md](design.ja.md)
 
-The decisions the code is written to, one item for each, named by the words in bold at its head. What each script does is in [architecture.md](architecture.md), and every path that changes the gain, with which of them save channel settings, is in [gain-change-and-save.md](gain-change-and-save.md). The closed decisions, with their reasons and what would reopen them, are in [decisions/](decisions/).
+The decisions the code is written to, one item for each, named by the words in bold at its head. What each script does is in [architecture.md](architecture.md), and every path that changes the gain, with which of them save channel settings, is in [gain-change-and-save.md](gain-change-and-save.md). The current rules, by subject, are in [decisions/](decisions/).
 
 ## Key design decisions
 
