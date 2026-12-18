@@ -6,7 +6,7 @@ The current rules about what a saved channel is, how a channel is identified and
 
 ## A deleted channel is an unconfigured channel
 
-- Deleting a channel from Saved Channels removes its gains and its own Auto flags, so the channel is from then on one with nothing configured. Where "Auto-apply LUFS for all channels" is on for the type, the next video of that channel follows the default, Auto applies and stores its gain, and the row comes back to the list. This is the intended behaviour, not a defect. What a tab on the deleted channel plays is in [gain-change-and-save.md](../gain-change-and-save.md), "Options page: deleting a row and clearing all".
+- Deleting a channel from Saved Channels removes its gains and its own Auto flags, so the channel is from then on one with nothing configured. Where "Auto-apply LUFS for all channels" is on for the type, the channel follows that default, and once Auto stores a gain for it again, the row comes back to the list. This is the intended behaviour, not a defect. What a tab on the deleted channel plays is in [gain-change-and-save.md](../gain-change-and-save.md), "Options page: deleting a row and clearing all".
 - The row comes back because Auto stores the gain it applies in the channel's own entry, which is the entry the list draws.
 
 ## The channel is identified by its UC id alone
