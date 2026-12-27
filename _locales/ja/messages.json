@@ -3,7 +3,7 @@
     "message": "YT Channel Volume"
   },
   "extDescription": {
-    "message": "YouTube の音量をチャンネルごとに目標ラウドネス (LUFS) へ揃え、チャンネルごとの音量も記憶"
+    "message": "YouTube の再生音量を目標ラウドネス (LUFS) に合わせ、チャンネルごとに音量を記憶します。"
   },
   "channelNotDetected": {
     "message": "チャンネル未検出"
