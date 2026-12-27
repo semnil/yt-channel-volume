@@ -2,7 +2,9 @@
 
 > 日本語版: [architecture.ja.md](architecture.ja.md)
 
-What each script of the extension does and how the scripts talk to each other, how the pages are localized, what the viewer does with the extension, and what each file in the repository is for. The decisions the code is written to are in [design.md](design.md), and every path that changes the gain is followed in [gain-change-and-save.md](gain-change-and-save.md). The commands and the conventions are in `AGENTS.md`.
+This guide explains where the extension's scripts run, how they exchange messages and how each page selects its language. It also describes the viewer's workflow and lists the files in the repository.
+
+See [design.md](design.md) for design decisions and [gain-change-and-save.md](gain-change-and-save.md) for when gain changes and settings are saved. Commands and conventions are in `AGENTS.md`.
 
 ## Architecture
 

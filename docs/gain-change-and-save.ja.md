@@ -2,7 +2,9 @@
 
 > English: [gain-change-and-save.md](gain-change-and-save.md)
 
-この文書は、このリポジトリのコードに沿って 2 つのことを説明します。1 つ目は、動画の音にかかるゲイン (音の大きさを何倍にするかの値。1.0 が 100% で、そのままの大きさ) が変わる道筋のすべてです。2 つ目は、そのうちどの道筋がチャンネルごとの設定を `chrome.storage` (拡張機能がデータを保存するブラウザの仕組み) に書き込むかです。それぞれの図のあとに、図のもとになったファイルと関数を挙げます。最後の「コードが前提にしているブラウザとサイトの挙動」の節には、これらの道筋が頼っていて、コードだけでは決まらない Chrome と YouTube の挙動を挙げます。
+操作や再生状態の変化ごとに、動画のゲインがどう変わるか、チャンネル設定を `chrome.storage` (ブラウザーの拡張機能用の保存先) に書き込むかを説明します。ゲインは音量に掛ける倍率です。1.0 (100%) なら音量は変わりません。
+
+各図の下に、対応するファイルと関数を示します。最後の「コードが前提にしているブラウザーとサイトの挙動」では、この処理が Chrome と YouTube のどの動作に依存するかを説明します。
 
 ## 概要
 
@@ -15,8 +17,8 @@
 | `background.js` | Manifest V3 (MV3、Chrome 拡張機能の今の形式) の service worker (拡張機能の裏側で動くスクリプト) | `channelVolumes` と設定への書き込みをすべて受け持つ。起動のたびに、`chrome.storage.local` に残っている設定を `chrome.storage.sync` へ移す |
 | `popup.js` | ツールバーのポップアップ | 視聴者の操作を、開いているタブの `content.js` に送る |
 | `options.js` | 設定画面。専用のタブで開く | 設定の書き込み、チャンネルの削除、旧形式の取り込みを `background.js` に頼む |
-| `chrome.storage.local`、`chrome.storage.sync` | ブラウザ | 下の保存キーを持つ。設定は sync、ほかは local に置く。sync は、利用者が Chrome の同期を有効にしていれば、その利用者がサインインしているすべての Chrome と同期され、無効なら local と同じに振る舞う ([`chrome.storage`](https://developer.chrome.com/docs/extensions/reference/api/storage))。`content.js` と `options.js` は、両方の場所の `chrome.storage.onChanged` (保存内容が変わったという知らせ) を受け取る |
-| GainNode | タブの中の Web Audio API (ブラウザで音声を加工する仕組み) のつながり: `<video>`、`MediaElementSource`、`GainNode`、出力先 | 適用ゲインで音を鳴らす |
+| `chrome.storage.local`、`chrome.storage.sync` | ブラウザー | 下の保存キーを持つ。設定は sync、ほかは local に置く。sync は、利用者が Chrome の同期を有効にしていれば、その利用者がサインインしているすべての Chrome と同期され、無効なら local と同じに振る舞う ([`chrome.storage`](https://developer.chrome.com/docs/extensions/reference/api/storage))。`content.js` と `options.js` は、両方の場所の `chrome.storage.onChanged` (保存内容が変わったという知らせ) を受け取る |
+| GainNode | タブの中の Web Audio API (ブラウザーで音声を加工する仕組み) のつながり: `<video>`、`MediaElementSource`、`GainNode`、出力先 | 適用ゲインで音を鳴らす |
 
 ### 保存キー
 
@@ -78,7 +80,7 @@ sequenceDiagram
     Note over W: updateChannelVolumes が前の書き込みの後ろに並べる
     W->>S: channelVolumes を get
     S-->>W: 全チャンネルの表
-    W->>W: 表をメモリ上で書き換える
+    W->>W: 表をメモリー上で書き換える
     opt 表が変わった、または extraKeys がある
       W->>S: channelVolumes と extraKeys を set
       S-->>L: content.js と options.js へ storage.onChanged
@@ -245,7 +247,7 @@ sequenceDiagram
 
 - プリセットボタンは「0%」「50%」「100%」「200%」「400%」「MAX」(`data-vol` は 600)。ポップアップがチャンネル ID を持っていなければ、スライダーとプリセットのボタンは押せなくなり (disabled)、何も送らない。
 - スライダーでキーを押し続ける間は、`holdPopupSlider` ([channel-volume-core](https://github.com/semnil/channel-volume-core/blob/main/docs/shared-files.ja.md#sliders)) の 1 つの操作になる (キーは `createSliderKeys` が数えるもの)。`input` のたびに `setGainLive` を送り、押し続けの 1 回の保存は、たどり着いたゲインの `setGain`。
-- ポップアップのウィンドウかスライダーの `blur` は操作を終わらせ、ブラウザが取り消したドラッグ (`pointercancel`) は `setGain` を送らずに操作を終わらせる (`holdPopupSlider`、[channel-volume-core](https://github.com/semnil/channel-volume-core/blob/main/docs/shared-files.ja.md#sliders))。取り消しのあとは、試し聞きが止まると、タブが保存されたゲインに戻し (`PREVIEW_IDLE_MS`)、ポップアップはそのとき知らされた状態から描く。
+- ポップアップのウィンドウかスライダーの `blur` は操作を終わらせ、ブラウザーが取り消したドラッグ (`pointercancel`) は `setGain` を送らずに操作を終わらせる (`holdPopupSlider`、[channel-volume-core](https://github.com/semnil/channel-volume-core/blob/main/docs/shared-files.ja.md#sliders))。取り消しのあとは、試し聞きが止まると、タブが保存されたゲインに戻し (`PREVIEW_IDLE_MS`)、ポップアップはそのとき知らされた状態から描く。
 - 保存する値は、適用ゲイン (`commitGain` が切りそろえたあとの値) を版の比率で割ったもので、素の音声の版を基準にした値になる。どちらのレベルも分からないときは、比率は 1 で `heldAgainstPlain` は false。
 - `autoApply` はその時点のその種別の Auto の状態で、チャンネル個別のフラグとして書かれる。Auto が ON でレベルがあるときは操作が断られるので、Auto が ON のまま保存されるのはレベルを持っていないとき (Auto が代わりに保存ゲインを使うとき) で、その保存はチャンネルの Auto を ON に固定する。
 - `restoreGainAfterFailedSave()` は、続いている試し聞きを終わらせて `applyPreferredGain()` を動かすので、ゲインはその関数が保存内容から決める値に戻る。ポップアップへの返事はそのあと。
@@ -744,7 +746,7 @@ sequenceDiagram
 | 他の場所から届いた `unifiedGains` | `applyPreferredGain` による | Auto が ON でレベルがあれば Auto 自身の保存 | `content.js` の `chrome.storage.onChanged` の受け取り側 |
 | 設定画面の行の「×」、「全削除」 | そのチャンネルのタブ: 1.0 か Auto のゲイン | される: `deleteChannel` / `clearChannels` | `renderChannels`、`clearAllBtn` の受け取り側 |
 
-## コードが前提にしているブラウザとサイトの挙動
+## コードが前提にしているブラウザーとサイトの挙動
 
 ここに挙げる挙動は、コードだけでは決まりません。Chrome と YouTube がこう動くもので、上の道筋は、そう動くことを前提に書いてあります。
 

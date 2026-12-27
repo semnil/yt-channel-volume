@@ -2,7 +2,9 @@
 
 > English: [architecture.md](architecture.md)
 
-拡張機能の各スクリプトが何をするか、スクリプトどうしがどうやり取りするか、ページの文言をどう言語ごとに出すか、視聴者が拡張機能で何をするか、リポジトリの各ファイルが何のためにあるかを書く。コードが従っている決定は [design.ja.md](design.ja.md) にあり、ゲインが変わる道筋のすべては [gain-change-and-save.ja.md](gain-change-and-save.ja.md) がたどっている。コマンドと規約は `AGENTS.md` にある。
+拡張機能の各スクリプトが動く場所、メッセージのやり取り、ページの表示言語を選ぶ仕組みを説明する。視聴者の操作手順と、リポジトリ内の各ファイルの役割も示す。
+
+設計上の決定は [design.ja.md](design.ja.md) に、ゲインが変わる条件と設定を保存する条件は [gain-change-and-save.ja.md](gain-change-and-save.ja.md) にまとめた。コマンドと規約は `AGENTS.md` にある。
 
 ## Architecture
 
@@ -118,7 +120,7 @@ flowchart LR
 
 ## i18n
 
-- `_locales/en/messages.json` — 英語。`default_locale` で、ここにカタログの無いブラウザの言語には英語で答える
+- `_locales/en/messages.json` — 英語。`default_locale` で、ここにカタログの無いブラウザーの言語には英語で答える
 - `_locales/ja/messages.json` — 日本語
 - manifest の name / description は `__MSG_` の参照を使う
 - popup / options の UI の文言は、`data-i18n` 属性 + `chrome.i18n.getMessage` を使い、`applyI18n` ([channel-volume-core](https://github.com/semnil/channel-volume-core/blob/main/docs/shared-files.ja.md#pages)) が当てはめる。各要素のキーはマークアップが持つ
