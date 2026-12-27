@@ -2,7 +2,11 @@
 
 > 日本語版: [design.ja.md](design.ja.md)
 
-The decisions the code is written to, one item for each, named by the words in bold at its head. What each script does is in [architecture.md](architecture.md), and every path that changes the gain, with which of them save channel settings, is in [gain-change-and-save.md](gain-change-and-save.md). The current rules, by subject, are in [decisions/](decisions/).
+Each entry explains a design decision. Its **bold heading** is the name used to refer to that decision.
+
+- [Architecture](architecture.md) describes each script's role.
+- [Gain changes and saves](gain-change-and-save.md) explains when the extension changes the audio gain and which changes it saves for the channel.
+- [Rules by topic](decisions/) lists the current rules.
 
 ## Key design decisions
 

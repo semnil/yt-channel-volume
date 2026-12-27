@@ -2,7 +2,9 @@
 
 > 日本語版: [gain-change-and-save.ja.md](gain-change-and-save.ja.md)
 
-This document follows the code in this repository and describes two things: every path by which the gain applied to a video's audio changes, and which of those paths write per-channel settings to `chrome.storage`. Each diagram is followed by the files and functions it is drawn from. The last section, "Browser and site behaviour the code assumes", lists the behaviour of Chrome and YouTube that these paths depend on and the code does not decide.
+For each event, this guide shows how the extension changes the video's gain and whether it saves the channel settings to `chrome.storage`. Gain is a volume multiplier. A gain of 1.0 (100%) leaves the volume unchanged.
+
+Each diagram lists its source files and functions below it. The final section, “Browser and site behaviour the code assumes”, describes the Chrome and YouTube behaviour these operations depend on.
 
 ## Overview
 
