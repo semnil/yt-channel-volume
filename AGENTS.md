@@ -13,7 +13,11 @@ The design is written down under `docs/`, not here. Each document there has a Ja
 - Before changing a catalog under `_locales/`, or how a page takes its strings and its `lang`, read `docs/architecture.md`, "i18n"
 - Before changing what the viewer does with Auto, "Apply to channel" or Manual Volume, read `docs/architecture.md`, "User workflow"
 - Before adding, renaming or removing a file, and before changing `gen_screenshots.py`, the VM harness of `test-navigation.js`, `tools/mutation/` or `tools/coverage/`, read the file's row in `docs/architecture.md`, "File overview"
-- Before changing how the gain changes or when a channel's settings are saved, read `docs/gain-change-and-save.md`, which follows every such path through the code
+- Before changing how the gain changes or when a channel's settings are saved, read `docs/gain-change-and-save.md`, which follows every such path through the code. In it, read
+  - "Storage keys" before changing a stored key or field
+  - "Popup: slider drag (`input`)" and "Popup: slider release (`change`) and preset buttons" before changing what the popup's volume slider does
+  - "Loudness from `page-bridge.js`" and "SPA navigation and the other apply triggers" before changing how the channel, its display name or the video type is found, or what starts an apply after a navigation
+- To find out from the `[YTCV]` console lines what a tab holds, or to reach content.js's internals from a test, read `docs/architecture.md`, "Diagnostics and the test export"
 - Before changing behaviour, read the items of `docs/design.md`, "Key design decisions", that name what the change touches; a change that makes one of them untrue rewrites it in the same change. The items, by subject:
   - The gain and the audio chain: "GainNode, not HTMLMediaElement.volume", "YouTube reference = -14 LUFS", "Default target = -18 LUFS", "Accounting for YouTube's loudness normalization", "NaN/Infinity guard", "createMediaElementSource", "Lazy audio chain", "Gain overlay"
   - Auto and what it stores: "Per-channel, per-type automatic LUFS apply", "Auto and manual do not get separate gains", "Turning Auto on stores the gain it plays, with the flag", "All-channel defaults and individual settings", "A bridge message stores nothing before the first apply for a URL", "A settings change stores Auto's gain only where what Auto works out moved", "Auto's own save is made by a tab that is playing"
@@ -27,7 +31,7 @@ The design is written down under `docs/`, not here. Each document there has a Ja
 
 ## Shared files
 
-`core/common.js`, `pack.py`, `gen_icons.py`, `tools/mutation/sweep.mjs`, `tools/mutation/bail.mjs`, `tools/mutation/sweep-all.sh`, `tools/coverage/v8-to-lcov.mjs`, `tools/check-shared.sh`, the release scripts (`tools/check-tag.sh`, `tools/tag-plan.sh`, `tools/verify-version.sh`), every workflow under `.github/workflows`, `.github/tests/`, `.github/CODEOWNERS`, `.github/FUNDING.yml`, the issue templates and `.gitattributes` (which checks every one of them out with LF line endings) are copies of the files under `shared/` in [semnil/channel-volume-core](https://github.com/semnil/channel-volume-core), at the commit `core.json` locks. What each of them does is in that repository's [docs/shared-files.md](https://github.com/semnil/channel-volume-core/blob/main/docs/shared-files.md). They are changed there, with their tests, and copied here with that repository's `sync.mjs`. The Test check fails a copy that differs from the locked commit. Dependabot runs there as well, so this repository has no `dependabot.yml`. Once a day, and when run by hand, the Sync Core workflow (`.github/workflows/sync-core.yaml`) opens or updates the pull request from `sync/channel-volume-core` that takes channel-volume-core's `main` where it has moved past the locked commit, with a GitHub App's token; its job is skipped while the repository has no `SYNC_APP_CLIENT_ID` variable (channel-volume-core's README, "Setting up the sync").
+These files are copies kept in step with channel-volume-core: `core/common.js`, `pack.py`, `gen_icons.py`, `tools/mutation/sweep.mjs`, `tools/mutation/bail.mjs`, `tools/mutation/sweep-all.sh`, `tools/coverage/v8-to-lcov.mjs`, `tools/check-shared.sh`, `tools/check-tag.sh`, `tools/tag-plan.sh`, `tools/verify-version.sh`, every workflow under `.github/workflows`, `.github/tests/`, `.github/CODEOWNERS`, `.github/FUNDING.yml`, the issue templates and `.gitattributes`. Change them there, with their tests, and never here; the `Test` check fails a copy that differs from the commit `core.json` locks. The pull request that the daily Sync Core workflow opens to bring a change over merges on its own once the required checks pass. The full list is `groups.json` in channel-volume-core, for the groups that `core.json` here names; what each of them does is in its [docs/shared-files.md](https://github.com/semnil/channel-volume-core/blob/main/docs/shared-files.md), and how the sync works is in its README. Dependabot runs there as well, so there is no `dependabot.yml` here.
 
 ## Commands
 
@@ -49,22 +53,14 @@ node test.js
 node test-navigation.js
 python3 test-screenshots.py
 
-# Sweep one source for mutants the suite lets through, in a worktree rather than
-# the checkout being worked in (the MUTATE_* settings: channel-volume-core's
-# docs/shared-files.md, "The mutation sweep")
+# Sweep one source for mutants the suite lets through: run it in a separate
+# worktree, and do not edit the tests of that tree while it runs.
+# utils.js, options.js and background.js are swept with
+# MUTATE_CONFIRM="node test.js" in front.
+# The settings, running several sweeps at once and recovering from a killed one:
+# docs/shared-files.md in channel-volume-core, "The mutation sweep"
 node tools/mutation/sweep.mjs <worktree> content.js \
   node tools/mutation/bail.mjs '^  FAIL:' node test-navigation.js
-
-# The same sweep in two worktrees at once, half of the mutants each
-MUTATE_SHARD=0/2 node tools/mutation/sweep.mjs <worktree-a> content.js \
-  node tools/mutation/bail.mjs '^  FAIL:' node test-navigation.js
-MUTATE_SHARD=1/2 node tools/mutation/sweep.mjs <worktree-b> content.js \
-  node tools/mutation/bail.mjs '^  FAIL:' node test-navigation.js
-
-# Every source, one at a time, into one report (MUTATE_SHARD passes through to
-# each sweep, so two of these in two worktrees split every file between them)
-MUTATE_CONFIRM="node test.js" sh tools/mutation/sweep-all.sh <worktree> <report> \
-  "node tools/mutation/bail.mjs '^  FAIL:' node test-navigation.js" utils.js options.js background.js
 
 # Ask whether equivalents.md still names sites the code has (no suite is run)
 node tools/mutation/sweep.mjs --verify
@@ -86,7 +82,7 @@ python3 pack.py
 
 ## Conventions
 
-- **Override of the global CLAUDE.md's 「ドキュメント」 language rule**: documentation is maintained in English and Japanese, English first: `README.md` / `README.ja.md`
+- **Override of the language rule in the global rules' `rules-documents.md`**: documentation is maintained in English and Japanese, English first: `README.md` / `README.ja.md`
 - `PRIVACY_POLICY.md` keeps its name because the Chrome Web Store listing links to it by path. `PRIVACY_POLICY_JA.md` keeps its name because the README pair and the English policy point at it
 - `AGENTS.md` is English only and has no Japanese counterpart
 - Commit messages follow Conventional Commits
@@ -98,15 +94,7 @@ python3 pack.py
 - `popup.js` sends `forceDetect` on open. `forceDetect` detects a video ID change and re-runs `applyVideoVolume` through `triggerApply` (honouring `_applyRunning`)
 - `popup.js` asks `getState` of its own tab alone, on `pollTabState` ([channel-volume-core](https://github.com/semnil/channel-volume-core/blob/main/docs/shared-files.md#popup))
 - AudioContext may be `suspended` until first user interaction (Chrome autoplay policy)
-- Channel detection order (UC only): `link[rel="canonical"][href*="/channel/"]` → `#owner a[href*="/channel/"]` / `ytd-video-owner-renderer a[href*="/channel/"]` → `meta[itemprop="channelId"]` → page-bridge `videoDetails.channelId`, the page's three for the document's first video only. An `@handle` link goes stale during SPA navigation and is rejected as an identifier
-- Display name: the bridge's `videoDetails.author` is the authoritative source. The DOM `#owner #channel-name a` is the fallback
-- SPA navigation detection: `yt-navigate-finish` + `popstate` + `visibilitychange` + MutationObserver (video element change + URL video ID change)
+- A channel is identified by its UC id alone. An `@handle` link goes stale during SPA navigation and is rejected as an identifier (`docs/design.md`, "One channel ID form")
 - Tests: `node test.js` (utils + packaging + the single-writer contract) + `node test-navigation.js` (navigation P01-P18 + bridge + guard + detectChannel + data integrity + cross-tab sync + per-channel auto LUFS + live follow + storage failure paths). The navigation side loads background.js into the same VM and wires `chrome.runtime.sendMessage` to the worker's listener, so the run goes through the real write path
 - After editing `background.js`, reload the extension at chrome://extensions. Reloading the page does not re-evaluate the service worker (for a content script change, reloading the tab is enough)
 - A change to which scripts share a scope, to the order they are injected in, or to what the manifest loads for them is checked in a real Chrome as well as by the Node suites. The rule is in the `AGENTS.md` of [channel-volume-core](https://github.com/semnil/channel-volume-core), "Conventions"
-- Diagnostics on popup open: content.js logs `[YTCV][popup-open]` (with `currentLiveLkfs`, the live level Auto holds, `readLiveLkfs`, the live level in hand, and `audioChain`: whether the chain is built, whether its element is the `<video>` the page holds now, the AudioContext state, the GainNode value) and the bridge logs `[YTCV][bridge-diag]` (with `drcPreference` and where it was read, each response's `drcLoudnessDb`, `playerVolume` — the player's own stats-for-nerds volume line, which names ` DRC` and the `cont.` level of what it plays, or `live.` on a stream on air — `playingLkfs`, the `cont.` level taken from that line, and `liveLkfs`, the `live.` level taken from it, each `null` where it is not taken). Neither dump carries the response's `perceptualLoudnessDb` or `loudnessTargetLkfs`; read them in the page's console from `movie_player.getPlayerResponse().playerConfig.audioConfig`
-- Test export: the `__TEST_YTCV__` flag exposes content.js internals on `globalThis.__YTCV__`. Disabled in production
-- Storage keys: `autoLoudnessSettings` (in `chrome.storage.sync`: target LUFS, display unit, gain overlay, Video/Live auto defaults; a copy left in local by an earlier version is read until the worker moves it), `channelVolumes` (saved channel gains, per-channel auto overrides, URL), `unifiedGains` (the migration-done marker). The legacy `autoLoudnessFallback:<channelId>:<type>` / `autoLoudnessFallbacks` are folded in at startup and deleted
-- Storage format: `channelVolumes.{id}` = `{ name, gainLive, gainVideo, gainLivePlain, gainVideoPlain, autoApplyLoudnessLive, autoApplyLoudnessVideo, url }` (`gain*Plain: true` marks that type's gain as held against the plain rendition, and its absence means the gain plays as it is. A type with no individual auto-apply flag inherits the all-channel default. The legacy `autoApplyLoudness` counts as the same value for both types, and the legacy `{ name, gain, url }` is read as both gains)
-- slider `input` event = real-time gain change (no storage write), `change` event = storage save. Both gestures are refused while Auto is on and LUFS was detected (a live level counts as detected). The gesture is `holdPopupSlider` ([channel-volume-core](https://github.com/semnil/channel-volume-core/blob/main/docs/shared-files.md#sliders)): each `input` previews, and a key hold or a drag saves once. After a drag the browser cancels, the tab puts back the stored gain once the previews stop, and the popup draws it
-- videoType decision: page-bridge.js returns `videoDetails.isLiveContent`, and `isLiveContent: null` in an answer no response named the video for, which content.js does not take. In content.js, `isLiveContent` true means 'live' and false means 'video' (loudnessDb takes no part in the decision). A premiere is `isLiveContent=false` and so counts as 'video'. On first load the default is 'video', and the gain switches to the correct type once `isLiveContent` arrives from the bridge

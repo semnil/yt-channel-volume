@@ -2,7 +2,7 @@
 
 > English: [architecture.md](architecture.md)
 
-拡張機能の各スクリプトが動く場所、メッセージのやり取り、ページの表示言語を選ぶ仕組みを説明する。視聴者の操作手順と、リポジトリ内の各ファイルの役割も示す。
+拡張機能の各スクリプトが動く場所、メッセージのやり取り、ページの表示言語を選ぶ仕組みを説明する。視聴者の操作手順、診断のためにスクリプトがコンソールへ出す行、リポジトリ内の各ファイルの役割も示す。
 
 設計上の決定は [design.ja.md](design.ja.md) に、ゲインが変わる条件と設定を保存する条件は [gain-change-and-save.ja.md](gain-change-and-save.ja.md) にまとめた。コマンドと規約は `AGENTS.md` にある。
 
@@ -68,7 +68,7 @@ flowchart LR
 - ライブの追従: 見ている種別で Auto が ON で、配信が配信中かライブのレベルを名指している間、`AUTO_FOLLOW_INTERVAL_MS` (1 秒) ごとにブリッジへもう一度問い合わせる (`syncLiveFollow`)。Auto が鳴らすライブのゲインは、どれもレベルの求めるゲイン (`calcGainFromLiveLevel`) で、上げるときも下げるときもすぐに鳴らす
 - Web Audio API: `<video>` → MediaElementSource → GainNode → destination (必要になってからつなぐ)
 - ゲインのオーバーレイ: .ytp-volume-area にゲインの値を出す (設定で ON / OFF を切り替える)
-- チャンネルの検出 (UC のみ): canonical / `#owner a[href*="/channel/"]` / meta タグ → page-bridge の channelId (UC の形)。ページを読むのは、その文書の最初の動画のときだけ。SPA ナビゲーションの後は、チャンネルはブリッジから来る
+- チャンネルの検出 (UC のみ)。次の順に見る: `link[rel="canonical"][href*="/channel/"]` → `#owner a[href*="/channel/"]` / `ytd-video-owner-renderer a[href*="/channel/"]` → `meta[itemprop="channelId"]` → page-bridge の channelId (UC の形)。ページを読むのは、その文書の最初の動画のときだけ。SPA ナビゲーションの後は、チャンネルはブリッジから来る
   - `@handle` のリンクは SPA ナビゲーションの間に古くなるので、まったく受け付けない。DOM に UC が無いときはブリッジを待つ
   - 表示名: page-bridge の author (videoDetails.author。正とする出所) → DOM (`#owner #channel-name a`。代わりの出所)
 - ナビゲーション: triggerApply (非同期の mutex) が applyVideoVolume を直接走らせる (debounce なし)
@@ -132,6 +132,20 @@ flowchart LR
 2. ポップアップで今の種別の「LUFS 自動適用」を ON にする → その種別の動画のうち loudness を検出できるものに、Target LUFS に対応するゲインがかかる
 3. 配信中のライブでは、プレイヤーがその配信についてレベルを名指すとき、Auto はそのレベルに追従する。レベルは 1 秒ごとに読み直し、レベルの求めるゲインを、上げるときも下げるときもすぐに鳴らす。ポップアップで Auto を OFF にしてから ON にすると、そのときのレベルで鳴らす。LUFS が検出されないとき (配信中のライブでは、プレイヤーがライブのレベルを名指さないときと、名指したレベルが `LEVEL_FLOOR_LKFS` 以下のとき。[design.ja.md](design.ja.md) の「A live stream's own level」) は、種別ごとの保存ゲインで鳴らす (Auto が素の音声の版について最後に計算したゲインや、ライブのレベルから最後に保存したゲインも、そこに入っている)
 4. Auto が今検出している LUFS を適用していないときは、「チャンネルに適用」と Manual Volume で種別ごとのゲインを保存できる
+
+## Diagnostics and the test export
+
+YouTube のタブでポップアップを開くたびに、そのタブのコンソールに 2 行が出る。
+
+- `[YTCV][popup-open]` (content.js が出す): content.js が持つ状態と、ページの DOM がチャンネルについて名指しているもの。項目には `currentLiveLkfs` (Auto が持つライブのレベル)、`readLiveLkfs` (手元のライブのレベル)、`audioChain` (音声の経路ができているか、その要素がページの今の `<video>` か、AudioContext の状態、GainNode の値) がある
+- `[YTCV][bridge-diag]` (page-bridge.js が出す): 読めるプレイヤーの応答と、それぞれの `loudnessDb` と `drcLoudnessDb`、それにプレイヤーが今名指しているもの
+  - `drcPreference`: 一定音量 (Stable Volume) の設定と、それを読んだ場所 (`player`、`storage`、`default` のどれか)
+  - `playerVolume`: プレイヤー自身の詳細統計情報の音量の行。再生しているものの ` DRC` と `cont.` のレベルを名指し、配信中のライブでは `live.` を名指す
+  - `playingLkfs` と `liveLkfs`: その行から取った `cont.` のレベルと `live.` のレベル。取らなかったほうは `null`
+
+どちらの行にも、応答の `perceptualLoudnessDb` と `loudnessTargetLkfs` は無い。ページのコンソールで `movie_player.getPlayerResponse().playerConfig.audioConfig` から読む。
+
+content.js が走る前に `globalThis.__TEST_YTCV__` を定義したテストは、content.js の内部を `globalThis.__YTCV__` で受け取る。拡張機能が読み込むものはどれもこれを定義しないので、使っているときに内部は見えない。
 
 ## File overview
 
