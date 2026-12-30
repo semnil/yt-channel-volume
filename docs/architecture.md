@@ -140,7 +140,7 @@ Each time the popup opens over a YouTube tab, two lines go to that tab's console
 - `[YTCV][popup-open]`, from content.js: the state it holds and what the page's DOM names for the channel. Among its fields are `currentLiveLkfs` (the live level Auto holds), `readLiveLkfs` (the live level in hand) and `audioChain` (whether the chain is built, whether its element is the `<video>` the page holds now, the AudioContext state and the GainNode value)
 - `[YTCV][bridge-diag]`, from page-bridge.js: the player responses it can read, each with its `loudnessDb` and `drcLoudnessDb`, and what the player says now
   - `drcPreference`: the Stable Volume setting and where it was read (`player`, `storage` or `default`)
-  - `playerVolume`: the player's own stats-for-nerds volume line, which names ` DRC` and the `cont.` level of what it plays, or `live.` on a stream on air
+  - `playerVolume`: the player's own stats-for-nerds volume line, which names ` DRC` and the `cont.` level of what it plays, or, on a stream on air, the `live.` level where the player names one
   - `playingLkfs` and `liveLkfs`: the `cont.` and the `live.` level taken from that line, each `null` where it is not taken
 
 Neither line carries the response's `perceptualLoudnessDb` or `loudnessTargetLkfs`. Read them in the page's console from `movie_player.getPlayerResponse().playerConfig.audioConfig`.

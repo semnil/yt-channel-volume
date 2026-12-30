@@ -140,7 +140,7 @@ YouTube のタブでポップアップを開くたびに、そのタブのコン
 - `[YTCV][popup-open]` (content.js が出す): content.js が持つ状態と、ページの DOM がチャンネルについて名指しているもの。項目には `currentLiveLkfs` (Auto が持つライブのレベル)、`readLiveLkfs` (手元のライブのレベル)、`audioChain` (音声の経路ができているか、その要素がページの今の `<video>` か、AudioContext の状態、GainNode の値) がある
 - `[YTCV][bridge-diag]` (page-bridge.js が出す): 読めるプレイヤーの応答と、それぞれの `loudnessDb` と `drcLoudnessDb`、それにプレイヤーが今名指しているもの
   - `drcPreference`: 一定音量 (Stable Volume) の設定と、それを読んだ場所 (`player`、`storage`、`default` のどれか)
-  - `playerVolume`: プレイヤー自身の詳細統計情報の音量の行。再生しているものの ` DRC` と `cont.` のレベルを名指し、配信中のライブでは `live.` を名指す
+  - `playerVolume`: プレイヤー自身の詳細統計情報の音量の行。再生しているものの ` DRC` と `cont.` のレベルを名指す。配信中のライブでは、プレイヤーが出しているときだけ `live.` のレベルを名指す
   - `playingLkfs` と `liveLkfs`: その行から取った `cont.` のレベルと `live.` のレベル。取らなかったほうは `null`
 
 どちらの行にも、応答の `perceptualLoudnessDb` と `loudnessTargetLkfs` は無い。ページのコンソールで `movie_player.getPlayerResponse().playerConfig.audioConfig` から読む。
