@@ -2,7 +2,7 @@
 
 > 日本語版: [architecture.ja.md](architecture.ja.md)
 
-This guide explains where the extension's scripts run, how they exchange messages and how each page selects its language. It also describes the viewer's workflow and lists the files in the repository.
+This guide explains where the extension's scripts run, how they exchange messages and how each page selects its language. It also describes the viewer's workflow and what the scripts log for a diagnosis, and lists the files in the repository.
 
 See [design.md](design.md) for design decisions and [gain-change-and-save.md](gain-change-and-save.md) for when gain changes and settings are saved. Commands and conventions are in `AGENTS.md`.
 
@@ -68,7 +68,7 @@ flowchart LR
 - Live follow: while Auto is on for the type being watched and the stream is on air or names a live level, the bridge is asked again every `AUTO_FOLLOW_INTERVAL_MS` (1 s) (`syncLiveFollow`), and every live gain Auto plays is the one the level asks for (`calcGainFromLiveLevel`), up or down at once
 - Web Audio API: `<video>` → MediaElementSource → GainNode → destination (connected lazily)
 - Gain overlay: shows the gain value in .ytp-volume-area (switched on and off in the options)
-- Channel detection (UC only): canonical / `#owner a[href*="/channel/"]` / meta tag → page-bridge channelId (UC form). The page is read for the document's first video alone; after an SPA navigation the channel comes from the bridge
+- Channel detection (UC only), in this order: `link[rel="canonical"][href*="/channel/"]` → `#owner a[href*="/channel/"]` / `ytd-video-owner-renderer a[href*="/channel/"]` → `meta[itemprop="channelId"]` → page-bridge channelId (UC form). The page is read for the document's first video alone; after an SPA navigation the channel comes from the bridge
   - `@handle` links go stale during SPA navigation and are rejected outright. Waits for the bridge when the DOM carries no UC
   - Display name: page-bridge author (videoDetails.author, authoritative source) → DOM (`#owner #channel-name a`, fallback)
 - Navigation: triggerApply (async mutex) runs applyVideoVolume directly (no debounce)
@@ -132,6 +132,20 @@ The shared code. What each part does is in channel-volume-core's [docs/shared-fi
 2. Turn on "Auto-apply LUFS" for the current type in the popup → videos of that type where the loudness can be detected get the gain that corresponds to Target LUFS
 3. On a live stream on air, where the player names a level for the stream, Auto follows it, read again every 1 s: the gain the level asks for plays at once, up or down. Turning Auto off and on in the popup plays the level as it stands. Where no LUFS is detected, which on a stream on air is where the player names no live level or one at or below `LEVEL_FLOOR_LKFS` ([design.md](design.md), "A live stream's own level"), it falls back to the saved per-type gain (the gain Auto last computed for the plain rendition, or last stored from a live level, also lives there)
 4. Where Auto is not applying the currently detected LUFS, "Apply to channel" and Manual Volume can save a per-type gain
+
+## Diagnostics and the test export
+
+Each time the popup opens over a YouTube tab, two lines go to that tab's console:
+
+- `[YTCV][popup-open]`, from content.js: the state it holds and what the page's DOM names for the channel. Among its fields are `currentLiveLkfs` (the live level Auto holds), `readLiveLkfs` (the live level in hand) and `audioChain` (whether the chain is built, whether its element is the `<video>` the page holds now, the AudioContext state and the GainNode value)
+- `[YTCV][bridge-diag]`, from page-bridge.js: the player responses it can read, each with its `loudnessDb` and `drcLoudnessDb`, and what the player says now
+  - `drcPreference`: the Stable Volume setting and where it was read (`player`, `storage` or `default`)
+  - `playerVolume`: the player's own stats-for-nerds volume line, which names ` DRC` and the `cont.` level of what it plays, or, on a stream on air, the `live.` level where the player names one
+  - `playingLkfs` and `liveLkfs`: the `cont.` and the `live.` level taken from that line, each `null` where it is not taken
+
+Neither line carries the response's `perceptualLoudnessDb` or `loudnessTargetLkfs`. Read them in the page's console from `movie_player.getPlayerResponse().playerConfig.audioConfig`.
+
+A test that defines `globalThis.__TEST_YTCV__` before content.js runs gets content.js's internals on `globalThis.__YTCV__`. Nothing the extension loads defines it, so the internals are not exposed in use.
 
 ## File overview
 
